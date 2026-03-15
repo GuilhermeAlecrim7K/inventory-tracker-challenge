@@ -18,16 +18,17 @@ public class AnalyzeInventoryController : ControllerBase
         if (csvContentStream.Length == 0)
             return BadRequest("Empty file.");
 
+        csvContentStream.Position = 0;
         var analyzer = new InventoryAnalyzer();
         try
         {
-            await analyzer.Analyze(csvContentStream);
+            var analysis = await analyzer.Analyze(csvContentStream);
+            return Ok(analysis);
         }
-        catch (Exception ex)
+        catch
         {
-            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            // TODO: log exception
+            return StatusCode(StatusCodes.Status500InternalServerError, "Unexpected error.");
         }
-
-        return Ok();
     }
 }
